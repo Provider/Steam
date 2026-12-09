@@ -154,13 +154,13 @@ final class ScrapeAppDetailsTest extends TestCase
     /**
      * Tests that an app that is a child of another app points to the parent app ID but retains its own canonical ID.
      *
-     * @see https://store.steampowered.com/app/8780/RACE_On/
+     * @see https://store.steampowered.com/app/1098291/DOOM_Eternal_The_Ancient_Gods_Expansion_Pack/
      */
     public function testChildApp(): void
     {
-        $app = $this->porter->importOne(new Import(new ScrapeAppDetails($appId = 8780)));
+        $app = $this->porter->importOne(new Import(new ScrapeAppDetails($appId = 1098291)));
 
-        self::assertSame(8600, $app['app_id']);
+        self::assertSame(782330, $app['app_id']);
         self::assertSame($appId, $app['canonical_id']);
     }
 
