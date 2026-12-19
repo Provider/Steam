@@ -355,6 +355,37 @@ final class ScrapeAppDetailsTest extends TestCase
 
         self::assertArrayHasKey('release_date', $app);
         self::assertNull($app['release_date']);
+        self::assertTrue($app['has_unlock_countdown']);
+    }
+
+    /**
+     * Tests that when Steam embeds a planned timestamp, it is preserved whether or not an unlock countdown is shown.
+     */
+    #[DataProvider('providePlannedReleases')]
+    public function testUnlockCountdown(string $date, int $timestamp, string $message, bool $expected): void
+    {
+        $html = str_replace(
+            ['In Development...', 'This game will unlock in approximately 3 months', '</body>'],
+            [
+                $date,
+                $message,
+                <<<HTML
+                <div data-featuretarget="appreviews" data-props='{"app_release_date":"$timestamp"}'></div></body>
+                HTML,
+            ],
+            ScrapeAppFixture::getFixture('invalid date.html'),
+        );
+
+        $app = AppDetailsParser::tryParseStorePage($html);
+
+        self::assertSame($expected, $app['has_unlock_countdown']);
+        self::assertSame($timestamp, $app['steam_release_date']->getTimestamp());
+    }
+
+    public static function providePlannedReleases(): iterable
+    {
+        yield 'Countdown' => ['Dec 20, 2026', 1797803940, 'This game plans to unlock in approximately 22 hours', true];
+        yield 'Month only' => ['January 2027', 1801382400, 'This game is not yet available on Steam', false];
     }
 
     /**
@@ -641,6 +672,7 @@ final class ScrapeAppDetailsTest extends TestCase
 
         self::assertSame('1995-04-30', $app['release_date']->format('Y-m-d'));
         self::assertSame('2007-08-03', $app['steam_release_date']->format('Y-m-d'));
+        self::assertFalse($app['has_unlock_countdown']);
     }
 
     /**

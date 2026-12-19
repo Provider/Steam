@@ -74,6 +74,8 @@ final class AppDetailsParser
         $canonical_id = ($appId = $crawler->filter('[data-appid]'))->count() ? +$appId->attr('data-appid') : null;
 
         // Purchase area.
+        // A month-only release can have a positive Steam timestamp without an unlock countdown.
+        $has_unlock_countdown = $crawler->filter('.game_area_comingsoon p:contains("unlock in")')->count() > 0;
         [$purchaseArea, $DEBUG_primary_sub_id] = self::findPrimaryPurchaseArea($crawler, $name, $canonical_id);
         $bundle_id = self::parseBundleId($purchaseArea);
         $free = self::parseFree($purchaseArea);
@@ -110,6 +112,7 @@ final class AppDetailsParser
             'blurb',
             'release_date',
             'steam_release_date',
+            'has_unlock_countdown',
             'ea_date',
             'developers',
             'publishers',
